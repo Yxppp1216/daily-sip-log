@@ -1,0 +1,130 @@
+import { useState, useMemo } from 'react';
+import { Header, type ViewType } from './components/Header';
+import { FilterBar } from './components/FilterBar';
+import { LogList } from './components/LogList';
+import { LogModal } from './components/LogModal';
+import { CalendarView } from './components/CalendarView';
+import { getLogs, addLog, updateLog, deleteLog } from './utils/storage';
+import type { LogItem, FilterOptions } from './types';
+
+function App() {
+  const [logs, setLogs] = useState<LogItem[]>(() => getLogs());
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editLog, setEditLog] = useState<LogItem | null>(null);
+  const [currentView, setCurrentView] = useState<ViewType>('feed');
+  
+  const [filters, setFilters] = useState<FilterOptions>({
+    search: '',
+    brand: '全部',
+    date: '',
+    sort: 'latest'
+  });
+  
+  const filteredLogs = useMemo(() => {
+    let result = [...logs];
+    
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      result = result.filter(
+        log =>
+          log.name.toLowerCase().includes(searchLower) ||
+          log.brand.toLowerCase().includes(searchLower)
+      );
+    }
+    
+    if (filters.brand !== '全部') {
+      result = result.filter(log => log.brand === filters.brand);
+    }
+    
+    if (filters.date) {
+      result = result.filter(log => log.createdAt === filters.date);
+    }
+    
+    if (filters.sort === 'latest') {
+      result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    } else {
+      result.sort((a, b) => b.rating - a.rating);
+    }
+    
+    return result;
+  }, [logs, filters]);
+  
+  const handleAdd = () => {
+    setEditLog(null);
+    setIsModalOpen(true);
+  };
+  
+  const handleEdit = (log: LogItem) => {
+    setEditLog(log);
+    setIsModalOpen(true);
+  };
+  
+  const handleSave = (log: LogItem) => {
+    let success = false;
+    if (editLog) {
+      success = updateLog(log.id, log);
+      if (success) {
+        setLogs(prev => prev.map(l => (l.id === log.id ? log : l)));
+      }
+    } else {
+      success = addLog(log);
+      if (success) {
+        setLogs(prev => [log, ...prev]);
+      }
+    }
+    if (!success) {
+      alert('保存失败，存储空间可能已满，请尝试删除一些记录或移除图片');
+    }
+  };
+  
+  const handleDelete = (id: string) => {
+    if (confirm('确定要删除这条记录吗？')) {
+      const success = deleteLog(id);
+      if (success) {
+        setLogs(prev => prev.filter(log => log.id !== id));
+      } else {
+        alert('删除失败');
+      }
+    }
+  };
+  
+  const handleSelectDate = (date: string) => {
+    setFilters(prev => ({ ...prev, date }));
+    setCurrentView('feed');
+  };
+  
+  return (
+    <div className="min-h-screen">
+      <Header
+        logs={logs}
+        onAdd={handleAdd}
+        currentView={currentView}
+        onViewChange={setCurrentView}
+      />
+      
+      <main className="max-w-6xl mx-auto px-4 py-6">
+        {currentView === 'feed' && (
+          <>
+            <FilterBar filters={filters} onFiltersChange={setFilters} logs={logs} />
+            <LogList logs={filteredLogs} onEdit={handleEdit} onDelete={handleDelete} />
+          </>
+        )}
+        {currentView === 'calendar' && (
+          <CalendarView logs={logs} onSelectDate={handleSelectDate} />
+        )}
+      </main>
+      
+      <LogModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditLog(null);
+        }}
+        onSave={handleSave}
+        editLog={editLog}
+      />
+    </div>
+  );
+}
+
+export default App;
