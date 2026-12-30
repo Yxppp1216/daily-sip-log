@@ -18,14 +18,13 @@ export const calculateStats = (logs: LogItem[]) => {
   const visitedBrands = new Set(logs.map(log => log.brand)).size;
 
   return {
-    totalCount,          // 累计打卡
-    totalExpense: totalExpense.toFixed(2), // 本月开销
-    monthlyCount,        // 本月打卡
-    visitedBrands,       // 去过咖啡店数量
+    totalCount,
+    totalExpense: totalExpense.toFixed(2),
+    monthlyCount,
+    visitedBrands,
   };
 };
 
-// 按时间段过滤日志：all / year / month
 export type PeriodType = 'all' | 'year' | 'month';
 
 export const filterLogsByPeriod = (logs: LogItem[], period: PeriodType): LogItem[] => {
@@ -40,7 +39,7 @@ export const filterLogsByPeriod = (logs: LogItem[], period: PeriodType): LogItem
   });
 };
 
-// 统计结果：记录数、咖啡店数、总花费、Top3品牌、城市列表
+// 统计结果
 export const getPeriodStats = (logs: LogItem[]) => {
   const totalCount = logs.length;
   const totalExpense = logs.reduce((sum, log) => sum + (log.price || 0), 0);
@@ -52,6 +51,18 @@ export const getPeriodStats = (logs: LogItem[]) => {
   });
 
   const topBrands = Object.entries(brandCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3);
+
+  // 咖啡分类统计
+  const categoryCounts: Record<string, number> = {};
+  logs.forEach(log => {
+    if (log.category && log.category.trim()) {
+      categoryCounts[log.category.trim()] = (categoryCounts[log.category.trim()] || 0) + 1;
+    }
+  });
+
+  const topCategories = Object.entries(categoryCounts)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
 
@@ -70,6 +81,7 @@ export const getPeriodStats = (logs: LogItem[]) => {
     totalExpense: totalExpense.toFixed(2),
     visitedBrands,
     topBrands,
+    topCategories,
     cities,
   };
 };

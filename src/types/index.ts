@@ -2,6 +2,7 @@ export interface LogItem {
   id: string;
   brand: string;
   name: string;
+  category?: string;
   rating: number;
   ice?: string;
   price?: number;
@@ -32,3 +33,17 @@ export const BRANDS = [
 ];
 
 export const ICE_OPTIONS = ['正常冰', '少冰', '去冰', '热'];
+
+// 常见咖啡分类
+export const CATEGORIES = [
+  '美式',
+  '拿铁',
+  '澳白',
+  '卡布奇诺',
+  '摩卡',
+  'Dirty',
+  '冷萃',
+  '手冲',
+  '浓缩',
+  '特调',
+];

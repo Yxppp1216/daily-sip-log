@@ -79,10 +79,11 @@ export const LogCard = ({ log, onEdit, onDelete }: LogCardProps) => {
           ))}
         </div>
 
-        {/* 冰量 */}
-        {log.ice && (
+        {/* 冰量 + 分类 */}
+        {(log.ice || log.category) && (
           <div className="flex flex-wrap gap-1.5 mb-3">
-            <span className="tag tag-param">{log.ice}</span>
+            {log.category && <span className="tag tag-param">{log.category}</span>}
+            {log.ice && <span className="tag tag-param">{log.ice}</span>}
           </div>
         )}
 

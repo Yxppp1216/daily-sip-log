@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Star, Camera } from 'lucide-react';
-import { BRANDS, ICE_OPTIONS } from '../types';
+import { BRANDS, ICE_OPTIONS, CATEGORIES } from '../types';
 import type { LogItem } from '../types';
 import { generateId, getTodayString, compressImage } from '../utils/storage';
 
@@ -15,6 +15,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
   const [formData, setFormData] = useState({
     brand: '',
     name: '',
+    category: '',
     rating: 0,
     ice: '',
     price: '',
@@ -31,6 +32,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
       setFormData({
         brand: editLog.brand,
         name: editLog.name,
+        category: editLog.category || '',
         rating: editLog.rating,
         ice: editLog.ice || '',
         price: editLog.price?.toString() || '',
@@ -43,6 +45,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
       setFormData({
         brand: '',
         name: '',
+        category: '',
         rating: 0,
         ice: '',
         price: '',
@@ -108,6 +111,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
       id: editLog?.id || generateId(),
       brand: formData.brand || '其他',
       name: formData.name.trim(),
+      category: formData.category.trim() || undefined,
       rating: formData.rating,
       ice: formData.ice || undefined,
       price: formData.price ? parseFloat(formData.price) : undefined,
@@ -213,6 +217,36 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               className="w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
+            />
+          </div>
+
+          {/* 咖啡分类 */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              咖啡分类
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, category: cat }))}
+                  className={`tag ${
+                    formData.category === cat
+                      ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white'
+                      : 'tag-param'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              placeholder="或自定义分类..."
+              value={formData.category}
+              onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+              className="mt-2 w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
             />
           </div>
 

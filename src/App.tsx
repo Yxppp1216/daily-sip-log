@@ -100,6 +100,7 @@ function App() {
       <Header
         logs={logs}
         onAdd={handleAdd}
+        currentView={currentView}
       />
 
       <main className="max-w-6xl mx-auto px-4 py-6">
