@@ -1,4 +1,4 @@
-import { Search, Calendar } from 'lucide-react';
+import { Search, Calendar, X } from 'lucide-react';
 import { BRANDS } from '../types';
 import type { FilterOptions, SortType, LogItem } from '../types';
 import { getTodayString, getYesterdayString, getSearchHistory, addSearchHistory } from '../utils/storage';
@@ -36,6 +36,12 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
   const handleSortChange = (sort: SortType) => {
     onFiltersChange({ ...filters, sort });
   };
+
+  const handleResetAll = () => {
+    onFiltersChange({ search: '', brand: '全部', date: '', sort: 'latest' });
+  };
+
+  const hasActiveFilter = filters.search || filters.brand !== '全部' || filters.date;
 
   const frequentBrands = logs.reduce((acc, log) => {
     acc[log.brand] = (acc[log.brand] || 0) + 1;
@@ -122,14 +128,23 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
             </button>
           </div>
 
-          <div className="relative">
-            <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+          <div className="relative flex items-center">
+            <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
             <input
               type="date"
               value={filters.date}
               onChange={handleDatePickerChange}
-              className="pl-8 pr-2 py-1 bg-white rounded-lg border border-[#E5D9C9] text-xs focus:outline-none focus:ring-2 focus:ring-[#A68B72]"
+              className="pl-8 pr-7 py-1 bg-white rounded-lg border border-[#E5D9C9] text-xs focus:outline-none focus:ring-2 focus:ring-[#A68B72]"
             />
+            {filters.date && (
+              <button
+                onClick={() => handleDateChange('')}
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#A68B72] text-white flex items-center justify-center hover:bg-[#604536] transition-colors"
+                aria-label="清除日期"
+              >
+                <X className="w-2.5 h-2.5" />
+              </button>
+            )}
           </div>
 
           <select
@@ -140,6 +155,15 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
             <option value="latest">按时间最新</option>
             <option value="highest">按评分最高</option>
           </select>
+
+          {hasActiveFilter && (
+            <button
+              onClick={handleResetAll}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#E5D9C9] text-[#604536] hover:bg-[#A68B72] hover:text-white transition-all"
+            >
+              重置筛选
+            </button>
+          )}
         </div>
       </div>
     </div>
