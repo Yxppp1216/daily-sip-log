@@ -25,17 +25,24 @@ export const calculateStats = (logs: LogItem[]) => {
   };
 };
 
-export type PeriodType = 'all' | 'year' | 'month';
+export type PeriodType = 'all' | 'year' | 'customMonth';
 
-export const filterLogsByPeriod = (logs: LogItem[], period: PeriodType): LogItem[] => {
+export const filterLogsByPeriod = (
+  logs: LogItem[],
+  period: PeriodType,
+  customMonth?: string // 格式: 'YYYY-MM'
+): LogItem[] => {
   const now = new Date();
   if (period === 'all') return logs;
   if (period === 'year') {
     return logs.filter(log => new Date(log.createdAt).getFullYear() === now.getFullYear());
   }
+  // customMonth: 按指定年月过滤，默认当前月
+  const targetMonth = customMonth || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   return logs.filter(log => {
     const d = new Date(log.createdAt);
-    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    const logMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    return logMonth === targetMonth;
   });
 };
 

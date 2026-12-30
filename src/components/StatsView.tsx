@@ -1,31 +1,60 @@
 import { useState, useMemo } from 'react';
 import { MapPin, Trophy, Store, Heart } from 'lucide-react';
+import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet';
 import { BrandLogo } from './BrandLogo';
 import { filterLogsByPeriod, getPeriodStats, type PeriodType } from '../utils/stats';
+import { getCityCoordinates } from '../utils/cityCoords';
 import type { LogItem } from '../types';
 
 interface StatsViewProps {
   logs: LogItem[];
 }
 
+const getCurrentMonth = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+};
+
 export const StatsView = ({ logs }: StatsViewProps) => {
   const [period, setPeriod] = useState<PeriodType>('all');
+  const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonth());
 
-  const periodLogs = useMemo(() => filterLogsByPeriod(logs, period), [logs, period]);
+  const periodLogs = useMemo(
+    () => filterLogsByPeriod(logs, period, selectedMonth),
+    [logs, period, selectedMonth]
+  );
   const stats = useMemo(() => getPeriodStats(periodLogs), [periodLogs]);
 
   const periodTabs: { key: PeriodType; label: string }[] = [
     { key: 'all', label: '全部' },
     { key: 'year', label: '本年' },
-    { key: 'month', label: '本月' },
+    { key: 'customMonth', label: '本月' },
   ];
 
   const top3Medals = ['🥇', '🥈', '🥉'];
 
+  // 计算地图中心与缩放：根据已匹配到坐标的城市
+  const matchedCityPoints = stats.cities
+    .map(([city, count]) => {
+      const coord = getCityCoordinates(city);
+      return coord ? { city, count, coord } : null;
+    })
+    .filter((x): x is { city: string; count: number; coord: [number, number] } => x !== null);
+
+  const mapCenter: [number, number] =
+    matchedCityPoints.length > 0
+      ? [
+          matchedCityPoints.reduce((s, p) => s + p.coord[0], 0) / matchedCityPoints.length,
+          matchedCityPoints.reduce((s, p) => s + p.coord[1], 0) / matchedCityPoints.length,
+        ]
+      : [35, 104];
+
+  const maxCount = matchedCityPoints.reduce((m, p) => Math.max(m, p.count), 1);
+
   return (
     <div className="space-y-4 pb-24">
       {/* 时间段切换：占满一排 */}
-      <div className="grid grid-cols-3 gap-0 bg-white/60 backdrop-blur-sm overflow-hidden rounded-lg">
+      <div className="grid grid-cols-3 gap-0 bg-white/70 backdrop-blur-sm overflow-hidden rounded-lg">
         {periodTabs.map(tab => (
           <button
             key={tab.key}
@@ -41,24 +70,37 @@ export const StatsView = ({ logs }: StatsViewProps) => {
         ))}
       </div>
 
-      {/* 核心数据卡片 */}
+      {/* 月份选择器（仅"本月"模式下显示） */}
+      {period === 'customMonth' && (
+        <div className="flex items-center gap-2 bg-white/70 backdrop-blur-sm rounded-lg px-3 py-2">
+          <span className="text-sm text-[#A68B72] whitespace-nowrap">选择月份</span>
+          <input
+            type="month"
+            value={selectedMonth}
+            onChange={e => setSelectedMonth(e.target.value)}
+            className="flex-1 bg-transparent text-[#29231F] text-sm outline-none"
+          />
+        </div>
+      )}
+
+      {/* 核心数据卡片 — 简约大数字 */}
       <div className="grid grid-cols-3 gap-2">
-        <div className="bg-[#F5F1E9] rounded-lg p-3 text-center">
-          <div className="text-xl font-bold text-[#604536]">{stats.totalCount}</div>
+        <div className="bg-white/80 backdrop-blur-md rounded-xl p-4 text-center">
+          <div className="text-2xl font-bold text-[#604536] tracking-tight">{stats.totalCount}</div>
           <div className="text-xs text-[#A68B72] mt-1">记录数</div>
         </div>
-        <div className="bg-[#F5F1E9] rounded-lg p-3 text-center">
-          <div className="text-xl font-bold text-[#604536]">{stats.visitedBrands}</div>
+        <div className="bg-white/80 backdrop-blur-md rounded-xl p-4 text-center">
+          <div className="text-2xl font-bold text-[#604536] tracking-tight">{stats.visitedBrands}</div>
           <div className="text-xs text-[#A68B72] mt-1">去过咖啡店</div>
         </div>
-        <div className="bg-[#F5F1E9] rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-[#604536]">¥{stats.totalExpense}</div>
+        <div className="bg-white/80 backdrop-blur-md rounded-xl p-4 text-center">
+          <div className="text-2xl font-bold text-[#604536] tracking-tight">¥{stats.totalExpense}</div>
           <div className="text-xs text-[#A68B72] mt-1">总花费</div>
         </div>
       </div>
 
       {/* 常去咖啡店 Top3 */}
-      <div className="bg-white/80 backdrop-blur-md rounded-lg p-4">
+      <div className="bg-white/80 backdrop-blur-md rounded-xl p-4">
         <h3 className="text-base font-bold text-[#29231F] mb-3 flex items-center gap-2">
           <Trophy className="w-5 h-5 text-amber-500" />
           常去咖啡店 Top 3
@@ -93,7 +135,7 @@ export const StatsView = ({ logs }: StatsViewProps) => {
       </div>
 
       {/* 最受欢迎分类 Top3 */}
-      <div className="bg-white/80 backdrop-blur-md rounded-lg p-4">
+      <div className="bg-white/80 backdrop-blur-md rounded-xl p-4">
         <h3 className="text-base font-bold text-[#29231F] mb-3 flex items-center gap-2">
           <Heart className="w-5 h-5 text-rose-500" />
           最爱喝的分类 Top 3
@@ -127,7 +169,7 @@ export const StatsView = ({ logs }: StatsViewProps) => {
       </div>
 
       {/* 去过的城市：每个城市占一排 */}
-      <div className="bg-white/80 backdrop-blur-md rounded-lg p-4">
+      <div className="bg-white/80 backdrop-blur-md rounded-xl p-4">
         <h3 className="text-base font-bold text-[#29231F] mb-3 flex items-center gap-2">
           <MapPin className="w-5 h-5 text-[#604536]" />
           去过的城市
@@ -152,54 +194,56 @@ export const StatsView = ({ logs }: StatsViewProps) => {
         )}
       </div>
 
-      {/* 城市分布地图 */}
-      {stats.cities.length > 0 && (
-        <div className="bg-white/80 backdrop-blur-md rounded-lg p-4">
+      {/* 城市分布真实地图 */}
+      {matchedCityPoints.length > 0 && (
+        <div className="bg-white/80 backdrop-blur-md rounded-xl p-4">
           <h3 className="text-base font-bold text-[#29231F] mb-3">城市分布</h3>
-          <div className="relative bg-gradient-to-br from-[#F5F1E9] to-[#E5D9C9] rounded-lg h-64 overflow-hidden">
-            <div className="absolute inset-0 opacity-20">
-              <div className="w-full h-full flex items-center justify-center">
-                <span className="text-8xl text-[#A68B72]">🗺️</span>
-              </div>
-            </div>
-            <div className="absolute inset-0">
-              {stats.cities.map(([city, count], index) => {
-                const positions = [
-                  { top: '20%', left: '30%' },
-                  { top: '35%', left: '50%' },
-                  { top: '25%', left: '70%' },
-                  { top: '55%', left: '40%' },
-                  { top: '60%', left: '65%' },
-                  { top: '45%', left: '80%' },
-                  { top: '70%', left: '55%' },
-                ];
-                const pos = positions[index % positions.length];
-                const size = Math.max(16, Math.min(48, count * 8));
+          <div className="rounded-lg overflow-hidden h-64 z-0">
+            <MapContainer
+              center={mapCenter}
+              zoom={matchedCityPoints.length > 1 ? 4 : 10}
+              scrollWheelZoom={false}
+              style={{ height: '100%', width: '100%' }}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              {matchedCityPoints.map(({ city, count, coord }) => {
+                const radius = 8 + (count / maxCount) * 18;
                 return (
-                  <div
+                  <CircleMarker
                     key={city}
-                    className="absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
-                    style={{ top: pos.top, left: pos.left }}
+                    center={coord}
+                    radius={radius}
+                    pathOptions={{
+                      color: '#604536',
+                      fillColor: '#A68B72',
+                      fillOpacity: 0.75,
+                      weight: 2,
+                    }}
                   >
-                    <div
-                      className="rounded-full bg-gradient-to-br from-[#A68B72] to-[#604536] flex items-center justify-center text-white font-bold shadow-lg animate-pulse"
-                      style={{ width: size, height: size, fontSize: Math.max(8, size * 0.3) }}
-                    >
-                      {count}
-                    </div>
-                    <span className="text-xs font-medium text-[#29231F] mt-1 bg-white/80 px-1.5 rounded">
-                      {city}
-                    </span>
-                  </div>
+                    <Popup>
+                      <div className="text-sm">
+                        <div className="font-bold text-[#29231F]">{city}</div>
+                        <div className="text-[#A68B72]">{count} 杯</div>
+                      </div>
+                    </Popup>
+                  </CircleMarker>
                 );
               })}
-            </div>
+            </MapContainer>
           </div>
+          {stats.cities.length > matchedCityPoints.length && (
+            <p className="text-xs text-[#A68B72] mt-2 text-center">
+              部分城市未匹配到坐标，已在地图上省略
+            </p>
+          )}
         </div>
       )}
 
       {/* 咖啡店全览 */}
-      <div className="bg-white/80 backdrop-blur-md rounded-lg p-4">
+      <div className="bg-white/80 backdrop-blur-md rounded-xl p-4">
         <h3 className="text-base font-bold text-[#29231F] mb-3 flex items-center gap-2">
           <Store className="w-5 h-5 text-[#604536]" />
           所有咖啡店
