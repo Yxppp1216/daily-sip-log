@@ -1,9 +1,11 @@
 import { useState, useMemo } from 'react';
-import { Header, type ViewType } from './components/Header';
+import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { LogList } from './components/LogList';
 import { LogModal } from './components/LogModal';
 import { CalendarView } from './components/CalendarView';
+import { BottomNav, type BottomNavView } from './components/BottomNav';
+import { StatsView } from './components/StatsView';
 import { getLogs, addLog, updateLog, deleteLog } from './utils/storage';
 import type { LogItem, FilterOptions } from './types';
 
@@ -11,18 +13,18 @@ function App() {
   const [logs, setLogs] = useState<LogItem[]>(() => getLogs());
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editLog, setEditLog] = useState<LogItem | null>(null);
-  const [currentView, setCurrentView] = useState<ViewType>('feed');
-  
+  const [currentView, setCurrentView] = useState<BottomNavView>('home');
+
   const [filters, setFilters] = useState<FilterOptions>({
     search: '',
     brand: '全部',
     date: '',
     sort: 'latest'
   });
-  
+
   const filteredLogs = useMemo(() => {
     let result = [...logs];
-    
+
     if (filters.search) {
       const searchLower = filters.search.toLowerCase();
       result = result.filter(
@@ -31,34 +33,34 @@ function App() {
           log.brand.toLowerCase().includes(searchLower)
       );
     }
-    
+
     if (filters.brand !== '全部') {
       result = result.filter(log => log.brand === filters.brand);
     }
-    
+
     if (filters.date) {
       result = result.filter(log => log.createdAt === filters.date);
     }
-    
+
     if (filters.sort === 'latest') {
       result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     } else {
       result.sort((a, b) => b.rating - a.rating);
     }
-    
+
     return result;
   }, [logs, filters]);
-  
+
   const handleAdd = () => {
     setEditLog(null);
     setIsModalOpen(true);
   };
-  
+
   const handleEdit = (log: LogItem) => {
     setEditLog(log);
     setIsModalOpen(true);
   };
-  
+
   const handleSave = (log: LogItem) => {
     let success = false;
     if (editLog) {
@@ -76,7 +78,7 @@ function App() {
       alert('保存失败，存储空间可能已满，请尝试删除一些记录或移除图片');
     }
   };
-  
+
   const handleDelete = (id: string) => {
     if (confirm('确定要删除这条记录吗？')) {
       const success = deleteLog(id);
@@ -87,23 +89,21 @@ function App() {
       }
     }
   };
-  
+
   const handleSelectDate = (date: string) => {
     setFilters(prev => ({ ...prev, date }));
-    setCurrentView('feed');
+    setCurrentView('home');
   };
-  
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-20">
       <Header
         logs={logs}
         onAdd={handleAdd}
-        currentView={currentView}
-        onViewChange={setCurrentView}
       />
-      
+
       <main className="max-w-6xl mx-auto px-4 py-6">
-        {currentView === 'feed' && (
+        {currentView === 'home' && (
           <>
             <FilterBar filters={filters} onFiltersChange={setFilters} logs={logs} />
             <LogList logs={filteredLogs} onEdit={handleEdit} onDelete={handleDelete} />
@@ -112,8 +112,16 @@ function App() {
         {currentView === 'calendar' && (
           <CalendarView logs={logs} onSelectDate={handleSelectDate} />
         )}
+        {currentView === 'stats' && (
+          <StatsView logs={logs} />
+        )}
       </main>
-      
+
+      <BottomNav
+        currentView={currentView}
+        onViewChange={setCurrentView}
+      />
+
       <LogModal
         isOpen={isModalOpen}
         onClose={() => {

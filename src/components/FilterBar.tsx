@@ -17,22 +17,22 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
       addSearchHistory(value.trim());
     }
   };
-  
+
   const handleBrandChange = (brand: string) => {
     onFiltersChange({ ...filters, brand });
     if (brand !== '全部') {
       addSearchHistory(brand);
     }
   };
-  
+
   const handleDateChange = (date: string) => {
     onFiltersChange({ ...filters, date });
   };
-  
+
   const handleDatePickerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onFiltersChange({ ...filters, date: e.target.value });
   };
-  
+
   const handleSortChange = (sort: SortType) => {
     onFiltersChange({ ...filters, sort });
   };
@@ -54,24 +54,24 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
     .map(item => item.brand)
     .slice(0, 6);
 
-  const displayTags = sortedBrands.length > 0 
-    ? sortedBrands 
+  const displayTags = sortedBrands.length > 0
+    ? sortedBrands
     : BRANDS.filter(b => b !== '全部').slice(0, 6);
 
   return (
     <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-3 mb-6">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 w-full min-w-[200px] sm:min-w-[250px] h-9">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
           <input
             type="text"
             placeholder="搜索饮品名称或品牌..."
             value={filters.search}
             onChange={handleSearchChange}
-            className="w-full h-full pl-9 pr-3 bg-white rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all text-gray-700 text-sm"
+            className="w-full h-full pl-9 pr-3 bg-white rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition-all text-gray-700 text-sm"
           />
         </div>
-        
+
         <div className="flex items-center gap-2 flex-wrap">
           {displayTags.map(brand => (
             <button
@@ -79,23 +79,23 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               onClick={() => handleBrandChange(brand)}
               className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
                 filters.brand === brand
-                  ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white'
-                  : 'bg-gray-50 hover:bg-gray-100 text-gray-600'
+                  ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white'
+                  : 'bg-blue-50 hover:bg-blue-100 text-blue-600'
               }`}
             >
               {brand}
             </button>
           ))}
         </div>
-        
+
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex gap-1">
             <button
               onClick={() => handleDateChange('')}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                 filters.date === ''
-                  ? 'bg-amber-400 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-sky-500 text-white'
+                  : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
               }`}
             >
               全部
@@ -104,8 +104,8 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               onClick={() => handleDateChange(getTodayString())}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                 filters.date === getTodayString()
-                  ? 'bg-amber-400 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-sky-500 text-white'
+                  : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
               }`}
             >
               今天
@@ -114,28 +114,28 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               onClick={() => handleDateChange(getYesterdayString())}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                 filters.date === getYesterdayString()
-                  ? 'bg-amber-400 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-sky-500 text-white'
+                  : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
               }`}
             >
               昨天
             </button>
           </div>
-          
+
           <div className="relative">
             <Calendar className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
             <input
               type="date"
               value={filters.date}
               onChange={handleDatePickerChange}
-              className="pl-8 pr-2 py-1 bg-white rounded-lg border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="pl-8 pr-2 py-1 bg-white rounded-lg border border-blue-100 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400"
             />
           </div>
-          
+
           <select
             value={filters.sort}
             onChange={(e) => handleSortChange(e.target.value as SortType)}
-            className="px-2.5 py-1 bg-white rounded-lg border border-gray-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer h-7"
+            className="px-2.5 py-1 bg-white rounded-lg border border-blue-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer h-7"
           >
             <option value="latest">按时间最新</option>
             <option value="highest">按评分最高</option>

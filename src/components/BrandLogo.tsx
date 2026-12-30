@@ -1,4 +1,4 @@
-import { Coffee, Sparkles, Leaf, Zap, Moon, Cloud, Sun, Flame, Droplets } from 'lucide-react';
+import { Coffee, Sparkles, Leaf, Zap, Moon, Cloud, Sun, Flame, Droplets, LayoutGrid } from 'lucide-react';
 
 interface BrandLogoProps {
   brand: string;
@@ -35,6 +35,7 @@ const LOCAL_LOGOS: Record<string, string> = {
 
 const BRAND_LOGOS: Record<string, { icon: typeof Coffee; color: string; bgColor: string }> = {
   '瑞幸': { icon: Sparkles, color: '#00B060', bgColor: '#E8F8EF' },
+  'Grid': { icon: LayoutGrid, color: '#0284c7', bgColor: '#E0F2FE' },
   '霸王茶姬': { icon: Flame, color: '#D4AF37', bgColor: '#FFF8E7' },
   '蜜雪冰城': { icon: Sun, color: '#FF6B6B', bgColor: '#FFEBEB' },
   '古茗': { icon: Droplets, color: '#4ECDC4', bgColor: '#E8F9F7' },

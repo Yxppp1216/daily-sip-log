@@ -78,7 +78,7 @@ export const CalendarView = ({ logs, onSelectDate }: CalendarViewProps) => {
     <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
-          <Calendar className="w-6 h-6 text-amber-500" />
+          <Calendar className="w-6 h-6 text-sky-500" />
           <h2 className="text-xl font-bold text-gray-800">
             {year}年{month + 1}月
           </h2>
@@ -123,9 +123,9 @@ export const CalendarView = ({ logs, onSelectDate }: CalendarViewProps) => {
               onClick={() => onSelectDate(dateKey)}
               className={`relative aspect-square rounded-xl p-2 cursor-pointer transition-all ${
                 dayLogs.length > 0
-                  ? 'bg-gradient-to-br from-amber-50 to-pink-50 hover:from-amber-100 hover:to-pink-100'
+                  ? 'bg-gradient-to-br from-sky-50 to-blue-50 hover:from-sky-100 hover:to-blue-100'
                   : 'bg-gray-50 hover:bg-gray-100'
-              } ${isToday ? 'ring-2 ring-amber-400' : ''}`}
+              } ${isToday ? 'ring-2 ring-sky-400' : ''}`}
             >
               <div className="text-center text-sm font-medium text-gray-700">
                 {day}
@@ -150,7 +150,7 @@ export const CalendarView = ({ logs, onSelectDate }: CalendarViewProps) => {
               )}
               
               {dayLogs.length > 0 && (
-                <div className="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-amber-400" />
+                <div className="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-sky-400" />
               )}
             </div>
           );

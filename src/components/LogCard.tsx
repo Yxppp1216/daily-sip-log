@@ -1,4 +1,4 @@
-import { Star, Edit2, Trash2, Coffee } from 'lucide-react';
+import { Star, Edit2, Trash2, Coffee, MapPin } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import type { LogItem } from '../types';
 import { formatDate } from '../utils/storage';
@@ -12,7 +12,7 @@ interface LogCardProps {
 export const LogCard = ({ log, onEdit, onDelete }: LogCardProps) => {
   return (
     <div className="bg-white rounded-2xl overflow-hidden card-shadow hover:card-shadow-hover transition-all duration-300 group">
-      <div className="relative h-40 bg-gradient-to-br from-amber-100 via-pink-100 to-blue-100">
+      <div className="relative h-40 bg-gradient-to-br from-sky-100 via-blue-100 to-indigo-100">
         {log.imageUrl ? (
           <img
             src={log.imageUrl}
@@ -21,7 +21,7 @@ export const LogCard = ({ log, onEdit, onDelete }: LogCardProps) => {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <Coffee className="w-16 h-16 text-amber-300" />
+            <Coffee className="w-16 h-16 text-sky-300" />
           </div>
         )}
         <div className="absolute top-3 left-3 flex items-center gap-2">
@@ -45,37 +45,50 @@ export const LogCard = ({ log, onEdit, onDelete }: LogCardProps) => {
           </button>
         </div>
       </div>
-      
+
       <div className="p-4">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="font-bold text-gray-800 text-lg">{log.name}</h3>
-          <div className="flex gap-0.5">
-            {[1, 2, 3, 4, 5].map(star => (
-              <Star
-                key={star}
-                className={`w-4 h-4 ${
-                  star <= log.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-200'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-        
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {log.sweetness && <span className="tag tag-param">{log.sweetness}</span>}
-          {log.ice && <span className="tag tag-param">{log.ice}</span>}
-        </div>
-        
-        {log.comment && (
-          <p className="text-gray-500 text-sm line-clamp-2 mb-3">{log.comment}</p>
-        )}
-        
-        <div className="flex items-center justify-between text-sm">
-          <div className="text-amber-600 font-bold">
+        {/* 饮品名称 */}
+        <h3 className="font-bold text-gray-800 text-lg mb-1.5">{log.name}</h3>
+
+        {/* 价格 + 日期：名称下面，星级上面 */}
+        <div className="flex items-center justify-between text-sm mb-2">
+          <div className="text-sky-600 font-bold">
             {log.price && <span>¥{log.price}</span>}
+            {!log.price && <span className="text-gray-300">—</span>}
           </div>
-          <div className="text-gray-400">{formatDate(log.createdAt)}</div>
+          <div className="text-gray-400 flex items-center gap-1">
+            {log.city && (
+              <span className="inline-flex items-center gap-0.5 mr-1">
+                <MapPin className="w-3 h-3" />
+                {log.city}
+              </span>
+            )}
+            {formatDate(log.createdAt)}
+          </div>
         </div>
+
+        {/* 星级评分 */}
+        <div className="flex gap-0.5 mb-3">
+          {[1, 2, 3, 4, 5].map(star => (
+            <Star
+              key={star}
+              className={`w-4 h-4 ${
+                star <= log.rating ? 'fill-sky-400 text-sky-400' : 'text-gray-200'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* 冰量 */}
+        {log.ice && (
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            <span className="tag tag-param">{log.ice}</span>
+          </div>
+        )}
+
+        {log.comment && (
+          <p className="text-gray-500 text-sm line-clamp-2">{log.comment}</p>
+        )}
       </div>
     </div>
   );

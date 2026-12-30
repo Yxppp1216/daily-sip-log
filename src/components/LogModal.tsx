@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Star, Camera } from 'lucide-react';
-import { BRANDS, SWEETNESS_OPTIONS, ICE_OPTIONS } from '../types';
+import { BRANDS, ICE_OPTIONS } from '../types';
 import type { LogItem } from '../types';
 import { generateId, getTodayString, compressImage } from '../utils/storage';
 
@@ -16,25 +16,25 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
     brand: '',
     name: '',
     rating: 0,
-    sweetness: '',
     ice: '',
     price: '',
+    city: '',
     comment: '',
     imageUrl: '',
     createdAt: getTodayString()
   });
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
-  
+
   useEffect(() => {
     if (editLog) {
       setFormData({
         brand: editLog.brand,
         name: editLog.name,
         rating: editLog.rating,
-        sweetness: editLog.sweetness || '',
         ice: editLog.ice || '',
         price: editLog.price?.toString() || '',
+        city: editLog.city || '',
         comment: editLog.comment || '',
         imageUrl: editLog.imageUrl || '',
         createdAt: editLog.createdAt
@@ -44,16 +44,16 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
         brand: '',
         name: '',
         rating: 0,
-        sweetness: '',
         ice: '',
         price: '',
+        city: '',
         comment: '',
         imageUrl: '',
         createdAt: getTodayString()
       });
     }
   }, [isOpen, editLog]);
-  
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -67,15 +67,15 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
       document.body.style.overflow = '';
     };
   }, [isOpen, onClose]);
-  
+
   const handleBrandSelect = (brand: string) => {
     setFormData(prev => ({ ...prev, brand }));
   };
-  
+
   const handleRatingChange = (rating: number) => {
     setFormData(prev => ({ ...prev, rating }));
   };
-  
+
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -92,7 +92,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
       }
     }
   };
-  
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
@@ -103,53 +103,53 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
       alert('请选择星级评分');
       return;
     }
-    
+
     const log: LogItem = {
       id: editLog?.id || generateId(),
-      brand: formData.brand,
+      brand: formData.brand || '其他',
       name: formData.name.trim(),
       rating: formData.rating,
-      sweetness: formData.sweetness || undefined,
       ice: formData.ice || undefined,
       price: formData.price ? parseFloat(formData.price) : undefined,
+      city: formData.city.trim() || undefined,
       comment: formData.comment.trim() || undefined,
       imageUrl: formData.imageUrl || undefined,
       createdAt: formData.createdAt
     };
-    
+
     onSave(log);
     onClose();
   };
-  
+
   if (!isOpen) return null;
-  
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
       />
-      
+
       <div className="relative bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col">
-        <div className="sticky top-0 bg-white border-b border-gray-100 rounded-t-3xl p-4 flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-white border-b border-blue-100 rounded-t-3xl p-4 flex items-center justify-between z-10">
           <h2 className="text-xl font-bold text-gray-800">
             {editLog ? '编辑记录' : '记一杯'}
           </h2>
           <button
             onClick={onClose}
-            className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+            className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center hover:bg-blue-100 transition-colors"
           >
             <X className="w-5 h-5 text-gray-500" />
           </button>
         </div>
-        
+
         <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               饮品照片
             </label>
             <div
-              className="relative h-32 bg-gradient-to-br from-amber-50 to-pink-50 rounded-2xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center cursor-pointer hover:border-amber-400 transition-colors"
+              className="relative h-32 bg-gradient-to-br from-sky-50 to-blue-50 rounded-2xl border-2 border-dashed border-blue-200 flex flex-col items-center justify-center cursor-pointer hover:border-sky-400 transition-colors"
               onClick={() => fileInputRef.current?.click()}
             >
               {formData.imageUrl ? (
@@ -173,7 +173,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
               />
             </div>
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               品牌选择
@@ -186,7 +186,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
                   onClick={() => handleBrandSelect(brand)}
                   className={`tag ${
                     formData.brand === brand
-                      ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white'
+                      ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white'
                       : 'tag-brand'
                   }`}
                 >
@@ -199,10 +199,10 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
               placeholder="或输入自定义品牌..."
               value={formData.brand}
               onChange={(e) => setFormData(prev => ({ ...prev, brand: e.target.value }))}
-              className="mt-2 w-full px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="mt-2 w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
             />
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               饮品名称 <span className="text-red-500">*</span>
@@ -212,10 +212,38 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
               placeholder="例如：生椰拿铁"
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-              className="w-full px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+              className="w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
             />
           </div>
-          
+
+          {/* 价格 + 日期：名称下面、星级上面 */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                价格
+              </label>
+              <input
+                type="number"
+                placeholder="0.00"
+                value={formData.price}
+                onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
+                className="w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                日期
+              </label>
+              <input
+                type="date"
+                value={formData.createdAt}
+                onChange={(e) => setFormData(prev => ({ ...prev, createdAt: e.target.value }))}
+                className="w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               星级评分
@@ -229,8 +257,8 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
                   aria-label={`评${star}星`}
                   className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
                     star <= formData.rating
-                      ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white'
-                      : 'bg-gray-100 text-gray-300 hover:bg-gray-200'
+                      ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white'
+                      : 'bg-blue-50 text-gray-300 hover:bg-blue-100'
                   }`}
                 >
                   <Star className={`w-6 h-6 ${star <= formData.rating ? 'fill-current' : ''}`} />
@@ -238,30 +266,8 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
               ))}
             </div>
           </div>
-          
+
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                甜度
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {SWEETNESS_OPTIONS.map(option => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setFormData(prev => ({ ...prev, sweetness: option }))}
-                    className={`tag ${
-                      formData.sweetness === option
-                        ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white'
-                        : 'tag-param'
-                    }`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-            
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 冰量
@@ -274,7 +280,7 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
                     onClick={() => setFormData(prev => ({ ...prev, ice: option }))}
                     className={`tag ${
                       formData.ice === option
-                        ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white'
+                        ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white'
                         : 'tag-param'
                     }`}
                   >
@@ -283,35 +289,21 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
                 ))}
               </div>
             </div>
-          </div>
-          
-          <div className="grid grid-cols-2 gap-4">
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                价格
+                城市
               </label>
               <input
-                type="number"
-                placeholder="0.00"
-                value={formData.price}
-                onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                className="w-full px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
-              />
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                日期
-              </label>
-              <input
-                type="date"
-                value={formData.createdAt}
-                onChange={(e) => setFormData(prev => ({ ...prev, createdAt: e.target.value }))}
-                className="w-full px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
+                type="text"
+                placeholder="例如：上海"
+                value={formData.city}
+                onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
+                className="w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent"
               />
             </div>
           </div>
-          
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               评价/心得
@@ -321,10 +313,10 @@ export const LogModal = ({ isOpen, onClose, onSave, editLog }: LogModalProps) =>
               value={formData.comment}
               onChange={(e) => setFormData(prev => ({ ...prev, comment: e.target.value }))}
               rows={3}
-              className="w-full px-4 py-2.5 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-none"
+              className="w-full px-4 py-2.5 bg-blue-50/50 rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent resize-none"
             />
           </div>
-          
+
           <div className="flex gap-3 pt-2">
             <button
               type="button"
