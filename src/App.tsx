@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { LogList } from './components/LogList';
@@ -50,6 +51,20 @@ function App() {
 
     return result;
   }, [logs, filters]);
+
+  // 搜索结果的统计：全部次数 + 本月次数
+  const searchMonthCount = useMemo(() => {
+    if (!filters.search) return 0;
+    const now = new Date();
+    return filteredLogs.filter(log => {
+      const d = new Date(log.createdAt);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    }).length;
+  }, [filteredLogs, filters.search]);
+
+  const handleClearSearch = () => {
+    setFilters(prev => ({ ...prev, search: '' }));
+  };
 
   const handleAdd = () => {
     setEditLog(null);
@@ -107,6 +122,38 @@ function App() {
         {currentView === 'home' && (
           <>
             <FilterBar filters={filters} onFiltersChange={setFilters} logs={logs} />
+
+            {filters.search && (
+              <div className="bg-white/80 backdrop-blur-md rounded-xl p-4 mb-4">
+                <div className="flex items-center justify-between mb-3">
+                  <button
+                    onClick={handleClearSearch}
+                    className="flex items-center gap-1.5 text-sm font-medium text-[#A68B72] hover:text-[#604536] transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    返回全部
+                  </button>
+                  <span className="text-sm text-[#A68B72]">
+                    搜索：<span className="font-semibold text-[#29231F]">{filters.search}</span>
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-[#F5F1E9] rounded-lg p-3 text-center">
+                    <div className="text-2xl font-bold text-[#604536] tracking-tight">
+                      {filteredLogs.length}
+                    </div>
+                    <div className="text-xs text-[#A68B72] mt-1">全部次数</div>
+                  </div>
+                  <div className="bg-[#F5F1E9] rounded-lg p-3 text-center">
+                    <div className="text-2xl font-bold text-[#604536] tracking-tight">
+                      {searchMonthCount}
+                    </div>
+                    <div className="text-xs text-[#A68B72] mt-1">本月次数</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <LogList logs={filteredLogs} onEdit={handleEdit} onDelete={handleDelete} />
           </>
         )}
