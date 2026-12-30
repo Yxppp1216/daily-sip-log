@@ -68,7 +68,7 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
             placeholder="搜索饮品名称或品牌..."
             value={filters.search}
             onChange={handleSearchChange}
-            className="w-full h-full pl-9 pr-3 bg-white rounded-xl border border-blue-100 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition-all text-gray-700 text-sm"
+            className="w-full h-full pl-9 pr-3 bg-white rounded-xl border border-[#E5D9C9] focus:outline-none focus:ring-2 focus:ring-[#A68B72] focus:border-transparent transition-all text-[#29231F] text-sm"
           />
         </div>
 
@@ -79,8 +79,8 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               onClick={() => handleBrandChange(brand)}
               className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
                 filters.brand === brand
-                  ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white'
-                  : 'bg-blue-50 hover:bg-blue-100 text-blue-600'
+                  ? 'bg-gradient-to-r from-[#604536] to-[#29231F] text-white'
+                  : 'bg-[#F5F1E9] hover:bg-[#E5D9C9] text-[#604536]'
               }`}
             >
               {brand}
@@ -94,8 +94,8 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               onClick={() => handleDateChange('')}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                 filters.date === ''
-                  ? 'bg-sky-500 text-white'
-                  : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+                  ? 'bg-[#604536] text-white'
+                  : 'bg-[#F5F1E9] text-[#604536] hover:bg-[#E5D9C9]'
               }`}
             >
               全部
@@ -104,8 +104,8 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               onClick={() => handleDateChange(getTodayString())}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                 filters.date === getTodayString()
-                  ? 'bg-sky-500 text-white'
-                  : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+                  ? 'bg-[#604536] text-white'
+                  : 'bg-[#F5F1E9] text-[#604536] hover:bg-[#E5D9C9]'
               }`}
             >
               今天
@@ -114,8 +114,8 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               onClick={() => handleDateChange(getYesterdayString())}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                 filters.date === getYesterdayString()
-                  ? 'bg-sky-500 text-white'
-                  : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+                  ? 'bg-[#604536] text-white'
+                  : 'bg-[#F5F1E9] text-[#604536] hover:bg-[#E5D9C9]'
               }`}
             >
               昨天
@@ -128,14 +128,14 @@ export const FilterBar = ({ filters, onFiltersChange, logs }: FilterBarProps) =>
               type="date"
               value={filters.date}
               onChange={handleDatePickerChange}
-              className="pl-8 pr-2 py-1 bg-white rounded-lg border border-blue-100 text-xs focus:outline-none focus:ring-2 focus:ring-sky-400"
+              className="pl-8 pr-2 py-1 bg-white rounded-lg border border-[#E5D9C9] text-xs focus:outline-none focus:ring-2 focus:ring-[#A68B72]"
             />
           </div>
 
           <select
             value={filters.sort}
             onChange={(e) => handleSortChange(e.target.value as SortType)}
-            className="px-2.5 py-1 bg-white rounded-lg border border-blue-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer h-7"
+            className="px-2.5 py-1 bg-white rounded-lg border border-[#E5D9C9] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#A68B72] cursor-pointer h-7"
           >
             <option value="latest">按时间最新</option>
             <option value="highest">按评分最高</option>

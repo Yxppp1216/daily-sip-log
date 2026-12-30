@@ -75,39 +75,39 @@ export const CalendarView = ({ logs, onSelectDate }: CalendarViewProps) => {
   const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
   
   return (
-    <div className="bg-white/80 backdrop-blur-md rounded-2xl p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="bg-white/80 backdrop-blur-md rounded-xl p-4">
+      <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Calendar className="w-6 h-6 text-sky-500" />
-          <h2 className="text-xl font-bold text-gray-800">
+          <Calendar className="w-5 h-5 text-[#604536]" />
+          <h2 className="text-lg font-bold text-[#29231F]">
             {year}年{month + 1}月
           </h2>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handlePrevMonth}
-            className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+            className="w-8 h-8 rounded-full bg-[#F5F1E9] flex items-center justify-center hover:bg-[#E5D9C9] transition-colors"
           >
-            <ChevronLeft className="w-5 h-5 text-gray-600" />
+            <ChevronLeft className="w-4 h-4 text-[#604536]" />
           </button>
           <button
             onClick={handleNextMonth}
-            className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+            className="w-8 h-8 rounded-full bg-[#F5F1E9] flex items-center justify-center hover:bg-[#E5D9C9] transition-colors"
           >
-            <ChevronRight className="w-5 h-5 text-gray-600" />
+            <ChevronRight className="w-4 h-4 text-[#604536]" />
           </button>
         </div>
       </div>
       
-      <div className="grid grid-cols-7 gap-2 mb-2">
+      <div className="grid grid-cols-7 gap-1.5 mb-1.5">
         {['日', '一', '二', '三', '四', '五', '六'].map(day => (
-          <div key={day} className="text-center text-sm font-medium text-gray-500 py-2">
+          <div key={day} className="text-center text-xs font-medium text-[#A68B72] py-1.5">
             {day}
           </div>
         ))}
       </div>
       
-      <div className="grid grid-cols-7 gap-2">
+      <div className="grid grid-cols-7 gap-1.5">
         {days.map((day, index) => {
           if (day === null) {
             return <div key={index} className="aspect-square" />;
@@ -121,36 +121,24 @@ export const CalendarView = ({ logs, onSelectDate }: CalendarViewProps) => {
             <div
               key={index}
               onClick={() => onSelectDate(dateKey)}
-              className={`relative aspect-square rounded-xl p-2 cursor-pointer transition-all ${
+              className={`relative aspect-square rounded-lg p-1.5 cursor-pointer transition-all ${
                 dayLogs.length > 0
-                  ? 'bg-gradient-to-br from-sky-50 to-blue-50 hover:from-sky-100 hover:to-blue-100'
-                  : 'bg-gray-50 hover:bg-gray-100'
-              } ${isToday ? 'ring-2 ring-sky-400' : ''}`}
+                  ? 'bg-[#E5D9C9]/50 hover:bg-[#E5D9C9]'
+                  : 'bg-[#F5F1E9] hover:bg-[#E5D9C9]'
+              } ${isToday ? 'ring-2 ring-[#604536]' : ''}`}
             >
-              <div className="text-center text-sm font-medium text-gray-700">
+              <div className="text-center text-xs font-medium text-[#29231F]">
                 {day}
               </div>
               
               {dayLogs.length > 0 && (
-                <div className="mt-1 flex flex-wrap gap-1 justify-center">
-                  {dayLogs.slice(0, 4).map((log, idx) => (
-                    <div
-                      key={idx}
-                      className="relative group"
-                    >
-                      <BrandLogo brand={log.brand} size={20} />
-                      {dayLogs.length > 4 && idx === 3 && (
-                        <div className="absolute inset-0 bg-gray-800 rounded-full flex items-center justify-center text-white text-xs">
-                          +{dayLogs.length - 4}
-                        </div>
-                      )}
+                <div className="mt-0.5 flex flex-wrap gap-0.5 justify-center">
+                  {dayLogs.slice(0, 3).map((log, idx) => (
+                    <div key={idx} className="relative">
+                      <BrandLogo brand={log.brand} size={14} />
                     </div>
                   ))}
                 </div>
-              )}
-              
-              {dayLogs.length > 0 && (
-                <div className="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-sky-400" />
               )}
             </div>
           );
@@ -159,8 +147,8 @@ export const CalendarView = ({ logs, onSelectDate }: CalendarViewProps) => {
       
       {Object.keys(logsByDate).length === 0 && (
         <div className="text-center py-12">
-          <Coffee className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">这个月还没有记录</p>
+          <Coffee className="w-12 h-12 text-[#A68B72] mx-auto mb-3" />
+          <p className="text-[#A68B72]">这个月还没有记录</p>
         </div>
       )}
     </div>

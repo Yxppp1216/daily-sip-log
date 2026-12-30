@@ -15,7 +15,7 @@ export const BottomNav = ({ currentView, onViewChange }: BottomNavProps) => {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-blue-100 z-40">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-[#E5D9C9] z-40">
       <div className="max-w-6xl mx-auto grid grid-cols-3">
         {items.map(({ key, label, icon: Icon }) => {
           const active = currentView === key;
@@ -24,11 +24,11 @@ export const BottomNav = ({ currentView, onViewChange }: BottomNavProps) => {
               key={key}
               onClick={() => onViewChange(key)}
               className={`flex flex-col items-center gap-1 py-3 transition-colors ${
-                active ? 'text-sky-600' : 'text-gray-400 hover:text-gray-600'
+                active ? 'text-[#604536]' : 'text-[#A68B72] hover:text-[#604536]'
               }`}
             >
-              <Icon className={`w-5 h-5 ${active ? 'fill-sky-100' : ''}`} />
-              <span className={`text-xs font-medium ${active ? 'text-sky-600' : ''}`}>{label}</span>
+              <Icon className={`w-5 h-5 ${active ? 'fill-[#F5F1E9]' : ''}`} />
+              <span className={`text-xs font-medium ${active ? 'text-[#604536]' : ''}`}>{label}</span>
             </button>
           );
         })}
